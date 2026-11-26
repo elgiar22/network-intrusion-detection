@@ -1,6 +1,6 @@
 # Network Intrusion Detection using Deep Learning (MLP)
 
-A multi-class network intrusion detection system built with **TensorFlow/Keras**, trained on the **CIC-IDS 2017** dataset. The model classifies network traffic flows into 15 categories (1 benign + 14 attack types) using a Multi-Layer Perceptron (MLP) architecture with regularization techniques and adaptive learning rate scheduling.
+An offline multi-class network intrusion detection experiment built with **TensorFlow/Keras** on the **CIC-IDS 2017** dataset. The model classifies network traffic flows into 15 categories (1 benign + 14 attack types) using a Multi-Layer Perceptron (MLP) architecture with regularization techniques and adaptive learning rate scheduling.
 
 ---
 
@@ -51,7 +51,7 @@ Network intrusion detection is critical for cybersecurity. This project implemen
 | 13 | Web Attack – SQL Injection | 4 |
 | 14 | Web Attack – XSS | 130 |
 
-> **Note:** The dataset is highly imbalanced — BENIGN traffic accounts for ~83% of all samples, while rare attacks like Heartbleed and Infiltration have fewer than 10 samples in the test set.
+BENIGN accounts for about 83% of the test set (419,012 of 504,160 flows). Heartbleed, Infiltration and Web Attack – SQL Injection each have fewer than 10 test examples. Class weights increase the influence of rare classes during training, but their test scores remain sensitive to individual predictions.
 
 ### Data Preprocessing
 
@@ -127,12 +127,14 @@ Two experiments were conducted comparing **Adam** and **SGD (with momentum)** op
 | Metric | Adam | SGD |
 |--------|------|-----|
 | **Accuracy** | **0.9507** | 0.9315 |
-| **F1 Score** | **0.9612** | 0.9462 |
-| **Precision** | **0.9767** | 0.9682 |
-| **Recall** | **0.9507** | 0.9315 |
+| **Weighted F1** | **0.9612** | 0.9462 |
+| **Weighted precision** | **0.9767** | 0.9682 |
+| **Weighted recall** | **0.9507** | 0.9315 |
 | **Loss** | **0.2282** | 0.3347 |
 
-> **Winner: Adam** — Selected as the best model based on highest test accuracy (95.07%).
+Adam had the higher test accuracy (95.07%) and the script uses that result to choose the model for the per-class report. An evaluation that selects the optimizer on validation data would preserve the test set for a final comparison.
+
+**Weighted F1** averages the per-class F1 values in proportion to test support. **Macro F1** gives all 15 classes equal weight. Adam's reported weighted F1 is 0.9612 and its macro F1 is approximately 0.55. The gap reflects the contribution of frequent classes to the weighted score. Read the per-class scores alongside their sample counts, especially for classes with zero recall or very small support.
 
 ---
 
@@ -180,7 +182,7 @@ The following plots are saved in the `results/` directory:
 ## Project Structure
 
 ```
-DL/
+network-intrusion-detection/
 ├── data/
 │   └── MachineLearningCSV/
 │       └── MachineLearningCVE/
@@ -202,12 +204,14 @@ DL/
 
 ### Prerequisites
 
-- Python 3.8+
+- Python 3.8–3.10 for the pinned TensorFlow 2.10.0 dependency
 - NVIDIA GPU with CUDA support (optional, for faster training)
 
 ### Install Dependencies
 
 ```bash
+git clone https://github.com/elgiar22/network-intrusion-detection.git
+cd network-intrusion-detection
 python -m venv venv
 
 # Windows
@@ -222,7 +226,7 @@ pip install -r requirements.txt
 ### Download Dataset
 
 1. Download the CIC-IDS 2017 dataset (CSV format) from: https://www.unb.ca/cic/datasets/ids-2017.html
-2. Place the merged CSV file at: `data/MachineLearningCSV/MachineLearningCVE/merged_all_dataset.csv`
+2. Merge the flow CSV files in the same column order and keep one header row. Save the result as `data/MachineLearningCSV/MachineLearningCVE/merged_all_dataset.csv`. The repository excludes the dataset.
 
 ---
 
@@ -247,13 +251,3 @@ The script will:
 - **GPU:** NVIDIA GeForce RTX 3060 Laptop GPU (6GB VRAM)
 - **RAM:** 16 GB
 - **Framework:** TensorFlow 2.10.0 with CUDA 11.x
-
-## Contact Information
-
-### Ahmed Elgiar
-
-- **Student ID:** 2023017870
-- **Phone:** +20 109 691 0575
-- **Email:** ahmedwaelgiar@gmail.com
-- 
----
